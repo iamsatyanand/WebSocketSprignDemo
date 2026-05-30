@@ -11,4 +11,5 @@ import lombok.NoArgsConstructor;
 @Builder
 public class SendMessageResponseDTO {
     private String content;
+    private String sender;
 }
