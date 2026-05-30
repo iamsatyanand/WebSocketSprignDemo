@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+<body>
+
+<div>
+    <h1>Chat App</h1>
+
+    <div>
+        <input type="text" id="messageInput" placeholder="Enter your message">
+        <input type="text" id="senderInput" placeholder="Enter your name">
+        <button id="sendButton">Send</button>
+    </div>
+
+    <ul id="messages"></ul>
+</div>
+
+<script>
+    var stompClient = null;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        connect();
+        document.getElementById('sendButton').addEventListener('click', submit);
+    });
+
+    function connect() {
+        const socket = new SockJS('http://localhost:8080/ws-chat');
+        stompClient = Stomp.over(socket);
+        stompClient.connect({}, function () {
+            console.log('Connected to WebSocket');
+
+            stompClient.subscribe('/topic/messages', function (message) {
+                showMessage(JSON.parse(message.body));
+            });
+        });
+    }
+
+    function submit() {
+        const senderInput = document.getElementById('senderInput').value;
+        const messageInput = document.getElementById('messageInput').value;
+
+        if(senderInput && messageInput) {
+            stompClient.send('/app/messages/send', {}, JSON.stringify({
+                sender: senderInput,
+                content: messageInput
+            }));
+            document.getElementById('messageInput').value = '';
+        }
+    }
+
+    function showMessage(message) {
+        const messages = document.getElementById('messages');
+        const li = document.createElement('li');
+        li.textContent = message.sender + ': ' + message.content;
+        messages.appendChild(li);
+    }
+</script>
+
+</body>
+</html>
